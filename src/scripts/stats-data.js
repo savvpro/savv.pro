@@ -172,7 +172,6 @@ export const CELL_LABELS = {
   agents: "agents",
   products: "products",
   repos: "repos",
-  clients: "clients",
   commits: "commits",
   lines_of_code: "lines of code",
   prs_merged: "PRs merged",
@@ -190,7 +189,7 @@ export const CELL_LABELS = {
 // team · output · ledger · operations · effort
 export const GROUPS = [
   ["humans", "engineers", "design_research", "agents"],
-  ["products", "repos", "clients", "commits", "lines_of_code", "prs_merged", "deployments"],
+  ["products", "repos", "commits", "lines_of_code", "prs_merged", "deployments"],
   ["skills", "capabilities", "services"],
   ["meetings", "meeting_hours", "tasks_done"],
   ["human_hours", "tokens_consumed"],
@@ -305,7 +304,6 @@ function devMock() {
       { label: "engineers", value: 10, capture: "measured" },
       { label: "products", value: 25, capture: "measured" },
       { label: "repos", value: 18, capture: "measured" },
-      { label: "clients", value: 9, capture: "measured" },
       { label: "commits", value: sum("commits"), capture: "measured" },
       { label: "lines_of_code", value: sum("lines_added") - sum("lines_removed"), capture: "measured" },
       { label: "prs_merged", value: sum("prs_merged"), capture: "measured" },
