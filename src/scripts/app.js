@@ -505,7 +505,10 @@ import { loadStats, fmt, agoLabel, monthLabel, CELL_LABELS, GROUPS } from "./sta
       ? ["  compliance        FINRA " + st.compliance.services_finra_aligned + "/" + st.compliance.services_total +
          " · HIPAA " + st.compliance.services_hipaa_aligned + "/" + st.compliance.services_total]
       : [];
-    return ["▸ state · " + monthLabel(st.as_of) + " · " + src, ...rows, ...comp,
+    const hist = st.history
+      ? ["(est) meetings, tasks and tokens include estimates for " + monthLabel(st.history.start) + " – " + monthLabel(st.history.end) + ", before tracking began"]
+      : [];
+    return ["▸ state · " + monthLabel(st.as_of) + " · " + src, ...rows, ...comp, ...hist,
       "identities, products, and commercials do not render — by design"].join("\n");
   }
 

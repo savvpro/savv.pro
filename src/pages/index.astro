@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { fetchLive, statsHTML, statsMeta, statsSkeletonHTML } from "../scripts/stats-data.js";
 import worldModel from "../../public/data/world-model.public.json";
+import preNexusHistory from "../../public/data/pre-nexus-history.json";
 
 // Index rail rendered at build time so its content is in the HTML (crawlable,
 // no "loading …" flash). model.js replaces it on load with the same markup
@@ -12,7 +13,9 @@ const books = (worldModel as { books: { id: string; numeral: string; name: strin
 // the HTML so crawlers see them; stats.js refetches on load and replaces
 // them. If the tracker is unreachable at build time the HTML carries a
 // skeleton — never a static file's numbers.
-const buildStats = await fetchLive();
+// Fixed estimates for the months before tracking began (never regenerated);
+// merged under the live numbers — see mergeHistory in stats-data.js.
+const buildStats = await fetchLive(undefined, preNexusHistory);
 
 // The four published doctrines as a discoverable ItemList.
 const doctrines = {

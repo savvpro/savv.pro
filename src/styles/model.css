@@ -257,6 +257,9 @@
 .pg__guide { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 2; opacity: 0.5; }
 .pg__pt { fill: var(--blue); opacity: 0.3; transition: opacity 300ms var(--ease); }
 .pg__pt.is-active { opacity: 1; r: 3.4; stroke: var(--paper); stroke-width: 1; }
+/* estimated month (before tracking began): hollow dot */
+.pg__pt--est { fill: var(--paper); stroke: var(--blue); stroke-width: 1; }
+.pg__pt--est.is-active { fill: var(--paper); stroke: var(--blue); stroke-width: 1.4; }
 .pg__hit { fill: transparent; cursor: pointer; }
 
 /* tick progress bar — fills over each interval, "story" style */

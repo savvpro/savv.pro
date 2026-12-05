@@ -119,6 +119,12 @@ Aggregates only — no names, repos, products, client identities or money.
 - **Browser:** refetched on load and every 5 minutes; series run through the
   current month. If the call fails the page shows "live stats unavailable ·
   retry" — never cached or static numbers.
+- **Before tracking began:** `public/data/pre-nexus-history.json` holds fixed
+  estimates (Oct 2025 – Oct 2026) for meetings, meeting hours, tasks done and
+  AI tokens, calculated once from per-commit rates Nexus measured × each
+  month's real commits. It is merged under the live data (graph months,
+  count totals, progression) and always marked "est". Never regenerate it;
+  live months and all Git-based numbers come only from the tracker.
 - **Local dev without the tracker:** `PUBLIC_STATS_URL=mock` in
   `.env.development.local` renders a clearly labelled synthetic dataset
   (dev server only; stripped from builds).
