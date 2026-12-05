@@ -82,8 +82,17 @@ export async function fetchLive(url = STATS_URL) {
   }
 }
 
+// Counts the site never shows, even if the endpoint sends them.
+// clients: removed by decision; the tracker stops sending it too.
+const HIDDEN_COUNTS = new Set(["clients"]);
+
 function normalizeLive(live) {
-  return { ...live, live: true, source: live.generated_by === "dev-mock" ? "mock" : "live" };
+  return {
+    ...live,
+    counts: (live.counts || []).filter((c) => !HIDDEN_COUNTS.has(c.label)),
+    live: true,
+    source: live.generated_by === "dev-mock" ? "mock" : "live",
+  };
 }
 
 /* ─── activity series for the graph ───────────────────────────────── */
