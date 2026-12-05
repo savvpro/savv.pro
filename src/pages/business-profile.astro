@@ -1,16 +1,20 @@
-<!doctype html>
-<!--
-  business-profile.html
+---
+/*
+  business-profile.astro → /business-profile.html
   What:     Public business-identity page (owner name, company, phone, email,
             primary address) used as a verification URL for third-party
             account checks (e.g. Payoneer). NOT an SEO page.
-  Requires: ./css/style.css (shared design tokens + .kv rows), ./favicon.svg,
-            ./config.js + ./js/app.js (shared header/⌘K behaviour).
   Used by:  Submitted manually as a URL; deliberately NOT linked from any
             page, NOT listed in sitemap.xml, and Disallowed in robots.txt.
-  Exports:  none (static page).
+            Does not use Base.astro on purpose: no description / canonical /
+            og / twitter tags, and its own short footer.
   Keep in sync: the address must match the Payoneer profile settings exactly.
--->
+*/
+import Header from "../components/Header.astro";
+import "../styles/style.css";
+---
+
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -23,12 +27,17 @@
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
     <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
 
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    />
 
     <!-- Page-only override: values here (address, email) are long, so let them
          wrap on narrow screens instead of overflowing the shared nowrap rows. -->
-    <style>
+    <style is:inline>
       .kv { flex-wrap: wrap; }
       .kv__value { white-space: normal; overflow-wrap: anywhere; }
       .kv__value a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -39,24 +48,7 @@
   <body>
     <a class="skip-link" href="#profile">Skip to content</a>
 
-    <header class="header">
-      <div class="header__inner">
-        <a href="./index.html" class="brand" aria-label="SavvPro home">
-          SAVV<span class="brand__dot">·</span>PRO
-        </a>
-
-        <button class="menu-btn" aria-label="Menu" type="button">Menu</button>
-
-        <nav class="nav" aria-label="Primary">
-          <a class="nav__link nav__ext" href="https://github.com/savvpro/savv.pro/tree/main/library" target="_blank" rel="noopener">Doctrines</a>
-          <a class="nav__link nav__ext" href="https://github.com/savvpro/savv.pro" target="_blank" rel="noopener">Source</a>
-          <a class="nav__link" href="./join.html">Join</a>
-          <button class="nav__cmdk" type="button" aria-label="Open command palette">
-            <kbd>⌘</kbd><kbd>K</kbd>
-          </button>
-        </nav>
-      </div>
-    </header>
+    <Header />
 
     <main class="page">
 
@@ -166,12 +158,13 @@
       <div class="footer__line">
         <div class="footer__line-inner">
           <span>Savv.Pro · Fasih Ul Haq</span>
-          <span><a href="./index.html">savv.pro</a></span>
+          <span><a href="/">savv.pro</a></span>
         </div>
       </div>
     </footer>
 
-    <script src="./config.js"></script>
-    <script src="./js/app.js" defer></script>
+    <script>
+      import "../scripts/app.js";
+    </script>
   </body>
 </html>

@@ -37,7 +37,7 @@
 
   async function loadModel() {
     try {
-      const res = await fetch("./data/world-model.public.json", { cache: "no-store" });
+      const res = await fetch("/data/world-model.public.json", { cache: "no-store" });
       if (!res.ok) throw new Error("world-model " + res.status);
       const data = await res.json();
       const nodesById = {};

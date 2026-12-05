@@ -1,0 +1,64 @@
+---
+/**
+ * Footer variants mirror the original plain-HTML pages exactly:
+ *  - home:    Signal column lists world-model + stats feeds; agent link is #agent
+ *  - join:    Signal column lists org-state feed
+ *  - privacy / terms: no Signal column; Legal mailbox differs (privacy@ vs legal@)
+ */
+interface Props {
+  current?: "home" | "join" | "privacy" | "terms";
+}
+const { current = "home" } = Astro.props;
+
+const isHome = current === "home";
+const showSignal = current === "home" || current === "join";
+const legalMail = current === "terms" ? "legal@savv.pro" : "privacy@savv.pro";
+const ariaCurrent = (page: string) => (current === page ? "page" : undefined);
+---
+
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__col">
+      <h4>▸ SavvPro</h4>
+      <p>Intelligence backbone for the agentic era.</p>
+      <p style="margin-top: var(--s-3); color: var(--muted);">v0.1 · stealth · 2026</p>
+    </div>
+    <div class="footer__col">
+      <h4>▸ Read</h4>
+      <a href="https://github.com/savvpro/savv.pro/tree/main/library" target="_blank" rel="noopener">Doctrines ↗</a>
+      <a href="https://github.com/savvpro/savv.pro" target="_blank" rel="noopener">Source ↗</a>
+      <a href="/join.html">Join</a>
+      <a href={isHome ? "#agent" : "/#agent"}>Talk to the agent</a>
+    </div>
+    {showSignal && (
+      <div class="footer__col">
+        <h4>▸ Signal</h4>
+        <a href="https://github.com/savvpro" target="_blank" rel="noopener">github.com/savvpro</a>
+        <a href="https://x.com/savvpro" target="_blank" rel="noopener">x.com/savvpro</a>
+        <a href="/llms.txt">/llms.txt</a>
+        <a href="/agent-context.json">/agent-context.json</a>
+        {isHome ? (
+          <>
+            <a href="/data/world-model.public.json">/data/world-model.public.json</a>
+            <a href="/data/stats.public.json">/data/stats.public.json</a>
+          </>
+        ) : (
+          <a href="/data/org-state.json">/data/org-state.json</a>
+        )}
+      </div>
+    )}
+    <div class="footer__col">
+      <h4>▸ Legal</h4>
+      <a href="/privacy.html" aria-current={ariaCurrent("privacy")}>Privacy</a>
+      <a href="/terms.html" aria-current={ariaCurrent("terms")}>Terms</a>
+      <a href={`mailto:${legalMail}`}>{legalMail}</a>
+    </div>
+  </div>
+  <div class="footer__line">
+    <div class="footer__line-inner">
+      <span>SavvPro · 2026 · stealth</span>
+      <span>▸ ⌘K search · ? help · esc close</span>
+      <span>Built without a management layer</span>
+    </div>
+  </div>
+</footer>

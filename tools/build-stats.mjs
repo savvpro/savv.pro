@@ -3,7 +3,7 @@
    build-stats — the boundary filter for company stats
    ─────────────────────────────────────────────────────────────────────────
    Reads the PRIVATE stats dataset (lives outside this repo; path passed via
-   --src) and emits data/stats.public.json: only stealth-safe aggregates.
+   --src) and emits public/data/stats.public.json: only stealth-safe aggregates.
 
    Filter rules (same tiers as wm-compile):
      Tier-3, never crosses : any USD value (revenue, cost, rate, per-X dollar),

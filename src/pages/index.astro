@@ -1,0 +1,259 @@
+---
+import Base from "../layouts/Base.astro";
+import { fetchLive, statsHTML, statsMeta, statsSkeletonHTML } from "../scripts/stats-data.js";
+
+// State frame: live tracker numbers as of the build moment, rendered into
+// the HTML so crawlers see them; stats.js refetches on load and replaces
+// them. If the tracker is unreachable at build time the HTML carries a
+// skeleton — never a static file's numbers.
+const buildStats = await fetchLive();
+
+// Structured data — identical to the plain-HTML site.
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "SavvPro",
+  "url": "https://savv.pro",
+  "description": "AI-native technology organization. Intelligence backbone for the agentic era.",
+  "slogan": "Intelligence backbone for the agentic era.",
+  "foundingDate": "2026",
+  "knowsAbout": [
+    "AI-native capabilities",
+    "Agentic systems",
+    "Voice agents",
+    "Conversational AI",
+    "Organizational intelligence",
+    "World Model architecture",
+    "Capability-driven operating models",
+    "Partner ecosystem design"
+  ],
+  "publishingPrinciples": "https://github.com/savvpro/savv.pro/tree/main/library",
+  "sameAs": [
+    "https://github.com/savvpro",
+    "https://x.com/savvpro"
+  ],
+  "subjectOf": [
+    {
+      "@type": "DataFeed",
+      "name": "SavvPro Agent Context",
+      "url": "https://savv.pro/agent-context.json",
+      "encodingFormat": "application/json"
+    },
+    {
+      "@type": "Dataset",
+      "name": "SavvPro World Model (public, redacted)",
+      "description": "A public render of SavvPro's own world model, passed through its three-tier boundary filter. Structure and provenance are visible; identity is hashed; commercials are never rendered.",
+      "url": "https://savv.pro/data/world-model.public.json",
+      "encodingFormat": "application/json"
+    }
+  ]
+};
+
+// The four published doctrines as a discoverable ItemList.
+const doctrines = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "SavvPro Doctrines",
+  "description": "Published operating-principle documents. Formal arguments about how intelligence-driven organizations operate.",
+  "url": "https://github.com/savvpro/savv.pro/tree/main/library",
+  "numberOfItems": 4,
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "Article",
+        "name": "The End of the Hierarchy",
+        "headline": "The End of the Hierarchy",
+        "alternativeHeadline": "The hierarchy was a workaround for a problem that no longer exists.",
+        "datePublished": "2026-05-01",
+        "version": "1.0",
+        "url": "https://github.com/savvpro/savv.pro/blob/main/library/end-of-the-hierarchy.md",
+        "author": {
+          "@type": "Organization",
+          "name": "SavvPro"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "SavvPro"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "Article",
+        "name": "Capabilities Over Features",
+        "headline": "Capabilities Over Features",
+        "alternativeHeadline": "Features are what you have done. Capabilities are what you are getting better at doing.",
+        "datePublished": "2026-05-01",
+        "version": "1.0",
+        "url": "https://github.com/savvpro/savv.pro/blob/main/library/capabilities-over-features.md",
+        "author": {
+          "@type": "Organization",
+          "name": "SavvPro"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "SavvPro"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "item": {
+        "@type": "Article",
+        "name": "The World Model Imperative",
+        "headline": "The World Model Imperative",
+        "alternativeHeadline": "The tools change. The model is yours.",
+        "datePublished": "2026-05-01",
+        "version": "1.0",
+        "url": "https://github.com/savvpro/savv.pro/blob/main/library/world-model-imperative.md",
+        "author": {
+          "@type": "Organization",
+          "name": "SavvPro"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "SavvPro"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "item": {
+        "@type": "Article",
+        "name": "The Partner Doctrine",
+        "headline": "The Partner Doctrine",
+        "alternativeHeadline": "We are the backbone. The partner is the surface.",
+        "datePublished": "2026-05-01",
+        "version": "1.0",
+        "url": "https://github.com/savvpro/savv.pro/blob/main/library/partner-doctrine.md",
+        "author": {
+          "@type": "Organization",
+          "name": "SavvPro"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "SavvPro"
+        }
+      }
+    }
+  ]
+};
+
+// Hidden ASCII signature for engineers who view source. Emitted via
+// set:html so the comment survives into the built HTML verbatim.
+const signature = "<!--\n      Hidden ASCII signature for engineers who view source.\n      If you found this, you might fit: /join.html\n\n         ▒█▀▀▀█ ▒█▀▀█ ▒█░░▒█ ▒█░░▒█    ▒█▀▀█ ▒█▀▀█ ▒█▀▀▀█\n         ░▀▀▀▄▄ ▒█▄▄█ ░▒█▒█░ ░▒█▒█░    ▒█▄▄█ ▒█▄▄▀ ▒█░░▒█\n         ▒█▄▄▄█ ▒█░▒█ ░░▀▄▀░ ░░▀▄▀░  · ▒█░░░ ▒█░▒█ ▒█▄▄▄█\n\n         intelligence backbone for the agentic era.\n         built without a management layer · v0.1\n    -->";
+---
+
+<Base
+  title="SavvPro — Intelligence backbone for the agentic era"
+  description="SavvPro builds AI-native capabilities for organizations operating in the agentic era. Talk to the agent below."
+  ogDescription="An AI-native organization. We are the intelligence backbone."
+  path="/"
+  current="home"
+  skipTo="agent"
+  skipLabel="Skip to agent"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+    <script type="application/ld+json" set:html={JSON.stringify(doctrines)} />
+  </Fragment>
+  <Fragment slot="body-start" set:html={signature} />
+
+  <main class="page page--stage">
+
+    <!-- ▸ FRAME 1 / STATS — stealth-safe aggregates only ────────── -->
+    <section class="section section--frame" id="stats">
+      <div class="section__head">
+        <span class="section__label">State</span>
+        <span class="section__meta" id="stats-meta">{statsMeta(buildStats)}</span>
+      </div>
+
+      <!-- Live numbers from the build moment (or a skeleton); stats.js
+           refetches from the tracker on load and every few minutes. -->
+      <div
+        id="stats-body"
+        data-source={buildStats ? buildStats.source : "none"}
+        set:html={buildStats ? statsHTML(buildStats) : statsSkeletonHTML()}
+      />
+    </section>
+
+    <!-- ▸ FRAME 2 / STAGE — small index left · big terminal · graph ── -->
+    <section class="section section--frame" id="agent">
+      <div class="section__head">
+        <span class="section__label">Agent</span>
+        <span class="section__meta">index · terminal · graph — one model, three views</span>
+      </div>
+
+      <div class="stage">
+        <aside class="stage__index" id="stage-index" aria-label="World-model index">
+          <!-- Populated by model.js — books + The Pass; clicks drive the terminal -->
+          <p class="gf-fallback">loading index …</p>
+        </aside>
+
+        <div class="stage__term">
+      <div class="term" role="region" aria-label="SavvPro agent terminal">
+        <div class="term__head">
+          <div class="term__dots">
+            <button id="term-close" class="term__dot" type="button" aria-label="Close fullscreen" title="Close fullscreen (Esc)"></button>
+            <span class="term__dot term__dot--amber" aria-hidden="true"></span>
+            <button id="term-fs" class="term__dot term__dot--green" type="button" aria-label="Toggle fullscreen" title="Toggle fullscreen (F)"></button>
+            <span class="term__head-meta" aria-hidden="true">agent · savv.pro · /bin/sh</span>
+          </div>
+          <span class="term__status" aria-hidden="true">online · enc</span>
+        </div>
+
+        <div id="term-body" class="term__body" role="log" aria-live="polite" aria-atomic="false" aria-label="Agent conversation"></div>
+
+        <div class="term__quick" id="term-quick">
+          <button class="term__quick-btn" type="button" data-prompt="What does SavvPro build?">&gt; What does SavvPro build?</button>
+          <button class="term__quick-btn" type="button" data-prompt="How does the partner model work?">&gt; How does the partner model work?</button>
+          <button class="term__quick-btn" type="button" data-prompt="What do you look for in contributors?">&gt; What do you look for in contributors?</button>
+        </div>
+
+        <form id="term-form" class="term__form" autocomplete="off">
+          <span class="term__prompt">savv@agent:~$</span>
+          <input
+            id="term-input"
+            class="term__input"
+            type="text"
+            placeholder="booting …"
+            aria-label="Ask the agent"
+            spellcheck="false"
+            autocomplete="off"
+            disabled
+          />
+          <button id="term-send" class="term__send" type="submit" disabled>send ↵</button>
+        </form>
+      </div>
+      <p class="term__caption">
+        ▸ encrypted · base_echo://agent · queries the redacted model · contact capture optional
+      </p>
+        </div><!-- /.stage__term -->
+
+        <aside class="stage__panel" id="stage-panel" aria-label="Monthly effort graph">
+          <!-- Populated by stats.js from the live tracker — company state;
+               never changes with index clicks (selection lives in the terminal) -->
+          <div id="panel-graph">
+            <p class="gf-fallback">loading live activity …</p>
+          </div>
+        </aside>
+      </div><!-- /.stage -->
+    </section>
+  </main>
+
+  <!-- Home-only client scripts: the index rail and the stats/graph. Astro
+       bundles these as deferred modules, after app.js from Base.astro. -->
+  <script>
+    // app.js first (deduped with Base.astro's import) so its savv:model-ready /
+    // savv:query listeners exist before model.js fires — same order as before.
+    import "../scripts/app.js";
+    import "../scripts/model.js";
+    import "../scripts/stats.js";
+  </script>
+</Base>

@@ -29,3 +29,8 @@ AGENTS.md
 
 # Misc
 prompt-pictures/
+
+# Astro / Node
+node_modules/
+dist/
+.astro/
