@@ -21,7 +21,7 @@
 
 import {
   loadStats, statsHTML, statsMeta, statsSkeletonHTML, statsUnavailableHTML,
-  activitySeries, graphMetrics, fmt, monthLabel, agoLabel,
+  activitySeries, graphMetrics, isEstimate, fmt, monthLabel, agoLabel,
 } from "./stats-data.js";
 
 (function () {
@@ -195,7 +195,7 @@ import {
       metricBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(metrics[i] === m)));
       rangeBtns.forEach((b, i) => b.setAttribute("aria-pressed", String((i === 0 ? "12" : "all") === state.range)));
       title.firstChild.textContent = m.label + " / month";
-      estChip.hidden = !m.modeled;
+      estChip.hidden = !ms.some((row) => isEstimate(m, row));
 
       const vals = ms.map((row) => m.get(row));
       const max = Math.max(1, ...vals.filter((v) => typeof v === "number"));
@@ -227,7 +227,8 @@ import {
       svg.appendChild(marker);
       dots = vals.map((v, i) => {
         if (typeof v !== "number") return null;
-        const c = svgEl("circle", { cx: xAt(i), cy: y(v), r: 2.4, class: "pg__pt" });
+        // Hollow dot = estimated month (before tracking began).
+        const c = svgEl("circle", { cx: xAt(i), cy: y(v), r: 2.4, class: "pg__pt" + (isEstimate(m, ms[i]) ? " pg__pt--est" : "") });
         svg.appendChild(c);
         return c;
       });
@@ -269,11 +270,12 @@ import {
       read.innerHTML = "";
       metrics.forEach((m) => {
         const v = m.get(row);
-        const text = m.read ? m.read(row) : v == null ? "—" : (m.modeled ? "~" : "") + fmt(v);
+        const est = isEstimate(m, row);
+        const text = m.read ? (est ? "~" : "") + m.read(row) : v == null ? "—" : (est ? "~" : "") + fmt(v);
         const r = el("div", { class: "pg__row" + (m === state.metric ? " is-current" : "") },
           el("span", { class: "pg__rk" }, m.label),
           el("span", { class: "pg__rv" }, text),
-          m.modeled ? el("span", { class: "stats-chip stats-chip--est" }, "est") : null
+          est ? el("span", { class: "stats-chip stats-chip--est", title: m.modeled ? "modeled estimate" : "estimate · before tracking began" }, "est") : null
         );
         r.addEventListener("click", () => { state.metric = m; prefs.metric = m.key; draw(); });
         read.appendChild(r);

@@ -1,0 +1,232 @@
+{
+ "$comment": "Fixed history for months before Nexus measured these. Calculated once on 2026-12-05 from real Git commits per month (Nexus /api/v1/public/stats) times ratios measured by Nexus once it was running. Estimates: render with the est chip. Never regenerated; live months come from the tracker.",
+ "capture": "modeled",
+ "calculated_on": "2026-12-05",
+ "covers": {
+  "start": "2025-10",
+  "end": "2026-10"
+ },
+ "method": {
+  "meetings": {
+   "per_commit": 0.040948,
+   "calibrated_on": [
+    "2026-12"
+   ],
+   "measured": 19,
+   "commits": 464
+  },
+  "meeting_hours": {
+   "per_commit": 0.025431,
+   "calibrated_on": [
+    "2026-12"
+   ],
+   "measured": 11.8,
+   "commits": 464
+  },
+  "tasks_done": {
+   "per_commit": 0.051724,
+   "calibrated_on": [
+    "2026-12"
+   ],
+   "measured": 24,
+   "commits": 464
+  },
+  "ai_tokens": {
+   "per_commit": 77570.598892,
+   "calibrated_on": [
+    "2026-11",
+    "2026-12"
+   ],
+   "measured": 140014931,
+   "commits": 1805
+  }
+ },
+ "activity_monthly": [
+  {
+   "month": "2025-10",
+   "meetings": 1,
+   "meeting_hours": 0.9,
+   "tasks_done": 2,
+   "ai_tokens": 2637400
+  },
+  {
+   "month": "2025-11",
+   "meetings": 6,
+   "meeting_hours": 3.5,
+   "tasks_done": 7,
+   "ai_tokens": 10704743
+  },
+  {
+   "month": "2025-12",
+   "meetings": 21,
+   "meeting_hours": 12.7,
+   "tasks_done": 26,
+   "ai_tokens": 38862870
+  },
+  {
+   "month": "2026-01",
+   "meetings": 27,
+   "meeting_hours": 17.1,
+   "tasks_done": 35,
+   "ai_tokens": 52049872
+  },
+  {
+   "month": "2026-02",
+   "meetings": 24,
+   "meeting_hours": 14.8,
+   "tasks_done": 30,
+   "ai_tokens": 44990947
+  },
+  {
+   "month": "2026-03",
+   "meetings": 31,
+   "meeting_hours": 19.3,
+   "tasks_done": 39,
+   "ai_tokens": 58876085
+  },
+  {
+   "month": "2026-04",
+   "meetings": 44,
+   "meeting_hours": 27.2,
+   "tasks_done": 55,
+   "ai_tokens": 82845400
+  },
+  {
+   "month": "2026-05",
+   "meetings": 23,
+   "meeting_hours": 14.2,
+   "tasks_done": 29,
+   "ai_tokens": 43206824
+  },
+  {
+   "month": "2026-06",
+   "meetings": 23,
+   "meeting_hours": 14.1,
+   "tasks_done": 29,
+   "ai_tokens": 43129253
+  },
+  {
+   "month": "2026-07",
+   "meetings": 19,
+   "meeting_hours": 12.0,
+   "tasks_done": 24,
+   "ai_tokens": 36535752
+  },
+  {
+   "month": "2026-08",
+   "meetings": 35,
+   "meeting_hours": 21.6,
+   "tasks_done": 44,
+   "ai_tokens": 65857438
+  },
+  {
+   "month": "2026-09",
+   "meetings": 51,
+   "meeting_hours": 31.5,
+   "tasks_done": 64,
+   "ai_tokens": 96032401
+  },
+  {
+   "month": "2026-10",
+   "meetings": 59,
+   "meeting_hours": 36.7,
+   "tasks_done": 75,
+   "ai_tokens": 112011945
+  }
+ ],
+ "progression": {
+  "method": "Dec 2026 totals \u00d7 cumulative commits share up to that month",
+  "series": [
+   {
+    "month": "2025-10",
+    "skills": 7,
+    "capabilities": 0,
+    "services": 0
+   },
+   {
+    "month": "2025-11",
+    "skills": 34,
+    "capabilities": 2,
+    "services": 1
+   },
+   {
+    "month": "2025-12",
+    "skills": 133,
+    "capabilities": 9,
+    "services": 3
+   },
+   {
+    "month": "2026-01",
+    "skills": 266,
+    "capabilities": 18,
+    "services": 5
+   },
+   {
+    "month": "2026-02",
+    "skills": 381,
+    "capabilities": 26,
+    "services": 8
+   },
+   {
+    "month": "2026-03",
+    "skills": 531,
+    "capabilities": 36,
+    "services": 11
+   },
+   {
+    "month": "2026-04",
+    "skills": 743,
+    "capabilities": 50,
+    "services": 15
+   },
+   {
+    "month": "2026-05",
+    "skills": 853,
+    "capabilities": 58,
+    "services": 17
+   },
+   {
+    "month": "2026-06",
+    "skills": 963,
+    "capabilities": 65,
+    "services": 20
+   },
+   {
+    "month": "2026-07",
+    "skills": 1056,
+    "capabilities": 71,
+    "services": 21
+   },
+   {
+    "month": "2026-08",
+    "skills": 1225,
+    "capabilities": 83,
+    "services": 25
+   },
+   {
+    "month": "2026-09",
+    "skills": 1470,
+    "capabilities": 99,
+    "services": 30
+   },
+   {
+    "month": "2026-10",
+    "skills": 1756,
+    "capabilities": 119,
+    "services": 36
+   },
+   {
+    "month": "2026-11",
+    "skills": 2021,
+    "capabilities": 137,
+    "services": 41
+   }
+  ]
+ },
+ "totals": {
+  "meetings": 364,
+  "meeting_hours": 225.6,
+  "tasks_done": 459,
+  "ai_tokens": 687740930
+ }
+}

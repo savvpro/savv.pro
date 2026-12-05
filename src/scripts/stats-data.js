@@ -70,12 +70,18 @@ export async function fetchJson(url, { timeoutMs = LIVE_TIMEOUT_MS, cache } = {}
   }
 }
 
-/** Live payload, normalised, or null. Never throws. */
-export async function fetchLive(url = STATS_URL) {
-  if (import.meta.env.DEV && url === "mock") return normalizeLive(devMock());
+/**
+ * Live payload, normalised and merged with the fixed pre-tracking history,
+ * or null. Never throws. Without live data there is nothing to show — the
+ * history alone is never rendered.
+ * @param {string} [url]
+ * @param {any} [history] parsed /data/pre-nexus-history.json, or null
+ */
+export async function fetchLive(url = STATS_URL, history = null) {
+  if (import.meta.env.DEV && url === "mock") return mergeHistory(normalizeLive(devMock()), history);
   try {
     const data = await fetchJson(url, { cache: "no-store" });
-    return data && Array.isArray(data.counts) ? normalizeLive(data) : null;
+    return data && Array.isArray(data.counts) ? mergeHistory(normalizeLive(data), history) : null;
   } catch (err) {
     if (typeof console !== "undefined") console.warn("[savv] live stats unavailable:", err && err.message);
     return null;
@@ -92,6 +98,87 @@ function normalizeLive(live) {
     counts: (live.counts || []).filter((c) => !HIDDEN_COUNTS.has(c.label)),
     live: true,
     source: live.generated_by === "dev-mock" ? "mock" : "live",
+  };
+}
+
+/* ─── fixed pre-tracking history ──────────────────────────────────────
+   /data/pre-nexus-history.json holds estimates for the months before Nexus
+   measured meetings, tasks and AI tokens (Oct 2025 – Oct 2026). It is
+   calculated once and never regenerated here. Rules:
+     · graph: those four fields use the history value for months the file
+       covers, the live value after; each such month is tagged estimated
+     · counts: live total + history total, marked "est"
+     · progression: history series through its last month, live after
+   Git-based fields (commits, PRs, lines, hours) are always live.        */
+
+export const HISTORY_PATH = "/data/pre-nexus-history.json";
+const HISTORY_FIELDS = ["meetings", "meeting_hours", "tasks_done", "ai_tokens"];
+const HISTORY_COUNTS = { meetings: "meetings", meeting_hours: "meeting_hours", tasks_done: "tasks_done", tokens_consumed: "ai_tokens" };
+
+export function mergeHistory(live, history) {
+  if (!live || !history || !Array.isArray(history.activity_monthly)) return live;
+  const range = history.covers || {};
+  const histBy = new Map(history.activity_monthly.map((h) => [h.month, h]));
+
+  // Graph rows: history values replace live ones inside the covered months.
+  const rows = (live.activity_monthly || []).map((r) => {
+    const h = histBy.get(r.month);
+    if (!h) return r;
+    const est = HISTORY_FIELDS.filter((f) => h[f] != null);
+    const out = { ...r, _est: est };
+    est.forEach((f) => { out[f] = h[f]; });
+    return out;
+  });
+  if (rows.length) {
+    histBy.forEach((h, month) => {
+      if (rows.some((r) => r.month === month)) return;
+      const est = HISTORY_FIELDS.filter((f) => h[f] != null);
+      const row = { month, _est: est };
+      est.forEach((f) => { row[f] = h[f]; });
+      rows.push(row);
+    });
+    rows.sort((a, b) => (a.month < b.month ? -1 : 1));
+  }
+
+  // Counts: add the fixed history totals and mark them as estimates.
+  const totals = history.totals || {};
+  const counts = (live.counts || []).map((c) => {
+    const field = HISTORY_COUNTS[c.label];
+    if (!field || totals[field] == null) return c;
+    const value = Math.round((Number(c.value) + Number(totals[field])) * 10) / 10;
+    return {
+      ...c,
+      value,
+      capture: "modeled",
+      capture_live: c.capture,
+      note:
+        "live total + estimate for " + monthLabel(range.start) + " – " + monthLabel(range.end) +
+        " (per-commit rates measured by Nexus × each month's real commits)",
+    };
+  });
+
+  // Progression: history through its last month, live afterwards.
+  const histProg = (history.progression && history.progression.series) || [];
+  const cut = histProg.length ? histProg[histProg.length - 1].month : null;
+  const progression = cut
+    ? [...histProg, ...(live.progression || []).filter((p) => p.month > cut)]
+    : live.progression;
+
+  // Window: extend the start if the history reaches further back.
+  let window = live.window;
+  if (window && range.start && range.start < window.start) {
+    const [ys, ms] = range.start.split("-").map(Number);
+    const [ye, me] = window.end.split("-").map(Number);
+    window = { ...window, start: range.start, months: (ye - ys) * 12 + (me - ms) + 1 };
+  }
+
+  return {
+    ...live,
+    window,
+    counts,
+    progression,
+    activity_monthly: rows.length ? rows : live.activity_monthly,
+    history: { start: range.start, end: range.end, calculated_on: history.calculated_on },
   };
 }
 
@@ -128,7 +215,9 @@ export function activitySeries(s) {
 /** Graph metrics, in switcher order. `modeled` drives the "est" chip. */
 export function graphMetrics(s) {
   const tokens = countByLabel(s, "tokens_consumed");
-  const tokensModeled = tokens ? tokens.capture === "modeled" : (s.effort_monthly || {}).capture === "modeled";
+  const tokensModeled = tokens
+    ? (tokens.capture_live || tokens.capture) === "modeled"
+    : (s.effort_monthly || {}).capture === "modeled";
   const hrs = countByLabel(s, "human_hours");
   const hoursModeled = hrs ? hrs.capture === "modeled" : true;
   return [
@@ -136,12 +225,18 @@ export function graphMetrics(s) {
     { key: "lines", label: "lines", get: (m) => m.lines_added, read: (m) =>
         m.lines_added == null ? "—" : "+" + fmt(m.lines_added) + (m.lines_removed != null ? " / −" + fmt(m.lines_removed) : "") },
     { key: "prs", label: "PRs", get: (m) => m.prs_merged },
-    { key: "meetings", label: "meetings", get: (m) => m.meetings, read: (m) =>
+    { key: "meetings", label: "meetings", fields: ["meetings", "meeting_hours"], get: (m) => m.meetings, read: (m) =>
         m.meetings == null ? "—" : fmt(m.meetings) + (m.meeting_hours != null ? " · " + fmt(m.meeting_hours) + "h" : "") },
-    { key: "tasks", label: "tasks", get: (m) => m.tasks_done },
-    { key: "tokens", label: "tokens", get: (m) => m.ai_tokens, modeled: tokensModeled },
+    { key: "tasks", label: "tasks", fields: ["tasks_done"], get: (m) => m.tasks_done },
+    { key: "tokens", label: "tokens", fields: ["ai_tokens"], get: (m) => m.ai_tokens, modeled: tokensModeled },
     { key: "hours", label: "hours", get: (m) => m.hours, modeled: hoursModeled },
   ];
+}
+
+/** True when this metric's value for this month is an estimate. */
+export function isEstimate(metric, row) {
+  if (metric.modeled) return true;
+  return !!(metric.fields && row && row._est && metric.fields.some((f) => row._est.includes(f)));
 }
 
 /** The State frame's header meta line. */
@@ -211,7 +306,7 @@ function cellHTML(c) {
     '<span class="stats-cell__label">' + esc(CELL_LABELS[c.label] || c.label.replace(/_/g, " ")) + "</span>" +
     '<span class="stats-cell__value" data-value="' + Number(c.value) + '" data-est="' + (est ? 1 : 0) + '">' +
     (est ? "~" : "") + esc(fmt(c.value)) + "</span>" +
-    (est ? '<span class="stats-chip stats-chip--est" title="modeled estimate, not a measurement">est</span>' : "") +
+    (est ? '<span class="stats-chip stats-chip--est" title="' + esc(c.note || "modeled estimate, not a measurement") + '">est</span>' : "") +
     "</div>"
   );
 }
@@ -262,7 +357,12 @@ export function statsHTML(s) {
   }
 
   html += '<p class="stats-foot">' +
-    "live counts from git, PR, meeting and task evidence via the tracker · refreshed every ~15 min · “est” values are modeled and marked · identities, products, and commercials do not render — by design" +
+    "live counts from git, PR, meeting and task evidence via the tracker · refreshed every ~15 min · “est” values are modeled and marked" +
+    (s.history
+      ? " · meetings, tasks and tokens include estimates for " + esc(monthLabel(s.history.start) + " – " + monthLabel(s.history.end)) +
+        ", before tracking began (per-commit rates measured by Nexus × each month's real commits)"
+      : "") +
+    " · identities, products, and commercials do not render — by design" +
     "</p>";
   return html;
 }
@@ -271,8 +371,11 @@ export function statsHTML(s) {
 
 let clientPromise = null;
 /** Live stats, or null if the endpoint is unavailable. `refresh` refetches. */
+let historyPromise = null;
 export function loadStats({ refresh = false } = {}) {
-  if (!clientPromise || refresh) clientPromise = fetchLive();
+  // The history file is fixed: fetch it once; if it fails, show live only.
+  if (!historyPromise) historyPromise = fetchJson(HISTORY_PATH).catch(() => null);
+  if (!clientPromise || refresh) clientPromise = historyPromise.then((h) => fetchLive(STATS_URL, h));
   return clientPromise;
 }
 
