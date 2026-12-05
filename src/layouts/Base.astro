@@ -1,0 +1,90 @@
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+// Order matters: model.css must come after style.css (it relies on winning
+// equal-specificity ties, e.g. .section--frame over .section). Its rules only
+// match home-page markup (.section--frame, .stage, .stats-*, .rail*, .pg*),
+// so loading it site-wide is inert elsewhere and keeps one cached stylesheet.
+import "../styles/style.css";
+import "../styles/model.css";
+
+interface Props {
+  title: string;
+  description: string;
+  ogTitle?: string;
+  ogDescription: string;
+  /** Path of this page, e.g. "/join.html" — drives og:url and the canonical. */
+  path: string;
+  current: "home" | "join" | "privacy" | "terms";
+  /** id of the element the skip link targets */
+  skipTo: string;
+  skipLabel?: string;
+}
+
+const {
+  title,
+  description,
+  ogTitle = title,
+  ogDescription,
+  path,
+  current,
+  skipTo,
+  skipLabel = "Skip to content",
+} = Astro.props;
+
+const site = Astro.site ?? new URL("https://savv.pro");
+const pageUrl = new URL(path, site).href;
+const ogImage = new URL("/og.png", site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={pageUrl} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- Fonts: were a CSS @import inside style.css; a <link> with preconnect
+         starts the download earlier and avoids a render-blocking chain. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    />
+
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:site" content="@savvpro" />
+
+    <slot name="head" />
+  </head>
+
+  <body>
+    <slot name="body-start" />
+
+    <a class="skip-link" href={`#${skipTo}`}>{skipLabel}</a>
+
+    <Header current={current} />
+
+    <slot />
+
+    <Footer current={current} />
+
+    <script>
+      import "../scripts/app.js";
+    </script>
+  </body>
+</html>

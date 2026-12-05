@@ -1,6 +1,6 @@
 # savv.pro.
 
-Plain HTML. No framework. No build pipeline. Two pages and a chatbot.
+Astro, static output. Four pages and a chatbot. No server runtime.
 
 This repo is the public source of [savv.pro](https://savv.pro) — the
 intelligence-backbone-for-the-agentic-era SavvPro is building. The site is
@@ -13,60 +13,59 @@ publication layer, the join page is the contributor pathway.
 
 ```
 .
-├── index.html             ← home (the agent IS the page)
-├── join.html              ← contributor pathway
+├── astro.config.mjs        ← site URL, .html output (URLs unchanged from the plain-HTML site)
+├── package.json
 │
-├── config.js              ← BaseEcho creds (committed; publishable token)
-├── config.example.js
+├── src/
+│   ├── pages/              ← one file per URL
+│   │   ├── index.astro     ← /            home (the agent IS the page)
+│   │   ├── join.astro      ← /join.html   contributor pathway
+│   │   ├── privacy.astro   ← /privacy.html
+│   │   └── terms.astro     ← /terms.html
+│   ├── layouts/Base.astro  ← <head>, SEO/OG meta, canonical, header, footer, scripts
+│   ├── components/         ← Header.astro, Footer.astro
+│   ├── styles/             ← tokens.css, style.css, model.css
+│   └── scripts/            ← vanilla JS, bundled by Astro
+│       ├── config.js       ← BaseEcho creds (committed; publishable token)
+│       ├── app.js          ← chatbot, ⌘K palette, mobile menu, etc. (every page)
+│       ├── model.js        ← world-model index rail (home)
+│       ├── stats-data.js   ← live stats from the Nexus tracker (build + browser)
+│       └── stats.js        ← State frame + interactive activity graph (home)
 │
-├── favicon.svg            ← animated favicon
-├── llms.txt               ← machine-readable org context for AI agents
-├── robots.txt             ← explicit AI crawler invitation
-├── sitemap.xml
+├── public/                 ← copied to the site root as-is
+│   ├── favicon.svg, og.png, og.svg
+│   ├── llms.txt            ← machine-readable org context for AI agents
+│   ├── robots.txt          ← explicit AI crawler invitation
+│   ├── sitemap.xml
+│   ├── agent-context.json  ← canonical single-fetch agent context
+│   └── data/               ← org-state, world-model.public JSON
+│                             (stats.public.json is no longer read by the homepage)
 │
-├── css/
-│   ├── tokens.css         ← design tokens (palette, fonts, spacing)
-│   └── style.css          ← all shared styles
+├── library/                ← the publication layer (doctrines as markdown);
+│                             served at /library/<slug>.md by src/pages/library/[slug].md.ts
 │
-├── js/
-│   └── app.js             ← vanilla JS: chatbot, ⌘K palette, etc.
-│
-├── data/
-│   └── org-state.json     ← single source of truth for stats
-│
-├── library/               ← the publication layer
-│   ├── README.md          ← doctrine index (rendered by GitHub)
-│   ├── end-of-the-hierarchy.md
-│   ├── capabilities-over-features.md
-│   ├── world-model-imperative.md
-│   └── partner-doctrine.md
-│
-└── README.md              ← this file
+└── tools/build-stats.mjs   ← legacy: emitted the old static stats file (unused by the homepage)
 ```
 
 ---
 
 ## Run locally
 
-There is no build step. Any static file server works.
+Requires Node 22+.
 
 ```
-# Python (any system)
-python3 -m http.server 8000
-
-# Node
-npx serve .
-
-# Or open index.html directly in a browser
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # type-check + static build into dist/
+npm run preview    # serve dist/ locally
 ```
-
-Then visit `http://localhost:8000`.
 
 ---
 
 ## Wiring the BaseEcho agent
 
-The chatbot reads three globals at boot from [`config.js`](./config.js):
+The chatbot reads three globals that [`src/scripts/config.js`](./src/scripts/config.js)
+sets before `app.js` boots:
 
 ```js
 window.SAVVPRO_API_URL    = "https://...";
@@ -74,27 +73,45 @@ window.SAVVPRO_CHATBOT_ID = "...";
 window.SAVVPRO_API_TOKEN  = "base_echo_...";
 ```
 
-**This file is committed to the repo.** BaseEcho's API token is a
+**The defaults are committed to the repo.** BaseEcho's API token is a
 **publishable token** — security comes from the backend's domain-allowlist on
 the token, not from keeping the token secret. This is the same security model
 used by Stripe publishable keys (`pk_live_*`), Google Maps API keys, etc.
 
 Before deploying: make sure your production domain (e.g. `savv.pro`) and any
-dev origins (e.g. `localhost:5500`) are whitelisted on this API token in the
+dev origins (e.g. `localhost:4321`) are whitelisted on this API token in the
 BaseEcho dashboard. That is where the actual security lives.
 
-For local dev overrides you don't want to commit, create a `config.local.js`
-(gitignored) — but typically `config.js` is sufficient for both local and prod.
+To override per environment without editing the file, set
+`PUBLIC_SAVVPRO_API_URL`, `PUBLIC_SAVVPRO_CHATBOT_ID` and
+`PUBLIC_SAVVPRO_API_TOKEN` in a gitignored `.env.local` (or in your host's
+build settings).
 
 The agent falls back to a polite placeholder reply when any value is empty, so
 the site works without any credentials.
+
+## Live stats
+
+The homepage State frame, activity graph and the terminal's `stats` command
+read only live data from the Nexus tracker:
+`https://nexus.savv.pro/api/v1/public/stats` (override with `PUBLIC_STATS_URL`).
+Aggregates only — no names, repos, products, client identities or money.
+
+- **Build time:** the endpoint is fetched and its numbers rendered into the HTML
+  for crawlers; if it is unreachable the HTML carries a skeleton.
+- **Browser:** refetched on load and every 5 minutes; series run through the
+  current month. If the call fails the page shows "live stats unavailable ·
+  retry" — never cached or static numbers.
+- **Local dev without the tracker:** `PUBLIC_STATS_URL=mock` in
+  `.env.development.local` renders a clearly labelled synthetic dataset
+  (dev server only; stripped from builds).
 
 ---
 
 ## Updating organisational state
 
 The ticker, the home page data line, and the `/data/org-state.json` endpoint
-all read from a single file: `data/org-state.json`. When a capability matures,
+all read from a single file: `public/data/org-state.json`. When a capability matures,
 a doctrine ships, or any other tracked metric changes, edit that file and
 commit. The change appears everywhere on the next deploy.
 
@@ -105,7 +122,8 @@ This is doctrine-consistent: see *The World Model Imperative* in
 
 ## Library structure
 
-Each doctrine is a self-contained markdown document at `library/<slug>.md`.
+Each doctrine is a self-contained markdown document at `library/<slug>.md`,
+served on-origin as `/library/<slug>.md`.
 
 The site does not render them — the link from the nav goes directly to GitHub,
 which renders the markdown. The intent is twofold: GitHub is itself a developer
@@ -119,12 +137,12 @@ a changelog line at the bottom of the file. Typo fixes do not.
 
 ## Deploy
 
-This is a static site. Any static host works:
+This is a static site: build command `npm run build`, output directory `dist/`.
 
-- **GitHub Pages**: push to `main`, enable Pages from the root
-- **Cloudflare Pages**: connect repo, build command empty, output `/`
-- **Netlify**: drag-and-drop the folder, no build needed
-- **Anywhere serving static files**: copy the folder
+- **Cloudflare Pages / Netlify / Vercel**: connect the repo, set the build
+  command and output directory above
+- **GitHub Pages**: build in a GitHub Action (`withastro/action`) and deploy `dist/`
+- **Anywhere serving static files**: run `npm run build` and copy `dist/`
 
 There is no Node runtime, no edge function, no serverless layer required.
 

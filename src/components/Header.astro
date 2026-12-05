@@ -1,0 +1,36 @@
+---
+interface Props {
+  /** Marks the matching nav link with aria-current="page". */
+  current?: "home" | "join" | "privacy" | "terms";
+}
+const { current } = Astro.props;
+---
+
+<header class="header">
+  <div class="header__inner">
+    <a href="/" class="brand" aria-label="SavvPro home">
+      SAVV<span class="brand__dot">·</span>PRO
+    </a>
+
+    <button class="menu-btn" aria-label="Menu" type="button">Menu</button>
+
+    <nav class="nav" aria-label="Primary">
+      <a
+        class="nav__link nav__ext"
+        href="https://github.com/savvpro/savv.pro/tree/main/library"
+        target="_blank"
+        rel="noopener"
+      >Doctrines</a>
+      <a
+        class="nav__link nav__ext"
+        href="https://github.com/savvpro/savv.pro"
+        target="_blank"
+        rel="noopener"
+      >Source</a>
+      <a class="nav__link" href="/join.html" aria-current={current === "join" ? "page" : undefined}>Join</a>
+      <button class="nav__cmdk" type="button" aria-label="Open command palette">
+        <kbd>⌘</kbd><kbd>K</kbd>
+      </button>
+    </nav>
+  </div>
+</header>

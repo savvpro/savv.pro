@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────────────────
    SavvPro — app.js
    ─────────────────────────────────────────────────────────────────────────
-   No framework. No build step. Read this top-to-bottom — each section is
+   Vanilla JS, bundled by Astro. Read this top-to-bottom — each section is
    a single concern. The site does the following five things:
 
      1. Loads /data/org-state.json and renders it (ticker + data line)
@@ -11,9 +11,12 @@
      4. Applies a time-of-day palette shift
      5. Adds a tab-blur title taunt + console developer signal
 
-   Nothing in this file imports a module. Everything is inline so View
-   Source is fully readable.
+   The only import is ./config.js (BaseEcho globals). Astro bundles this as
+   a deferred module script on every page (see src/layouts/Base.astro).
    ───────────────────────────────────────────────────────────────────────── */
+
+import "./config.js";
+import { loadStats, fmt, agoLabel, monthLabel, CELL_LABELS, GROUPS } from "./stats-data.js";
 
 (function () {
   "use strict";
@@ -56,7 +59,7 @@
      ───────────────────────────────────────────────────────────────────── */
   async function loadOrgState() {
     try {
-      const res = await fetch("./data/org-state.json", { cache: "no-store" });
+      const res = await fetch("/data/org-state.json", { cache: "no-store" });
       if (!res.ok) throw new Error("org-state " + res.status);
       return await res.json();
     } catch (err) {
@@ -129,7 +132,7 @@
   function loadWorldModel() {
     if (WM_MODEL) return Promise.resolve(WM_MODEL);
     if (!WM_LOAD_PROMISE) {
-      WM_LOAD_PROMISE = fetch("./data/world-model.public.json", { cache: "no-store" })
+      WM_LOAD_PROMISE = fetch("/data/world-model.public.json", { cache: "no-store" })
         .then((res) => { if (!res.ok) throw new Error("world-model " + res.status); return res.json(); })
         .then((data) => { WM_MODEL = data; return data; })
         .catch((err) => { console.warn("[savv] world-model load failed:", err); return null; });
@@ -287,6 +290,7 @@
       { kind: "ok", text: "  ls               list rooms" },
       { kind: "ok", text: "  cat doctrines    print published doctrines" },
       { kind: "ok", text: "  cat readme       elevator pitch" },
+      { kind: "ok", text: "  stats            live company counts (aggregates only)" },
       { kind: "ok", text: "  contact          leave a way to reach you (optional)" },
       { kind: "ok", text: "  sudo join        elevate to contributor" },
       { kind: "ok", text: "  :wq              save and quit (kidding)" },
@@ -487,6 +491,24 @@
     }
   }
 
+  /* `stats` output — a record block, counts only */
+  function statsRecord(st) {
+    const src = st.source === "mock"
+      ? "mock · dev only"
+      : "live · nexus" + (st.generated_at ? " · updated " + agoLabel(st.generated_at) : "");
+    const order = GROUPS.flat();
+    const rank = (c) => { const i = order.indexOf(c.label); return i < 0 ? order.length : i; };
+    const rows = [...(st.counts || [])].sort((a, b) => rank(a) - rank(b)).map((c) =>
+      "  " + (CELL_LABELS[c.label] || c.label).padEnd(18, " ") +
+      (c.capture === "modeled" ? "~" : "") + fmt(c.value) + (c.capture === "modeled" ? "  (est)" : ""));
+    const comp = st.compliance && st.compliance.services_total
+      ? ["  compliance        FINRA " + st.compliance.services_finra_aligned + "/" + st.compliance.services_total +
+         " · HIPAA " + st.compliance.services_hipaa_aligned + "/" + st.compliance.services_total]
+      : [];
+    return ["▸ state · " + monthLabel(st.as_of) + " · " + src, ...rows, ...comp,
+      "identities, products, and commercials do not render — by design"].join("\n");
+  }
+
   /* Send handler */
   function sendMessage(text) {
     const v = (text || "").trim();
@@ -591,6 +613,19 @@
       TERM_STATE.sessionId = null;
       addLine({ kind: "warn", text: "[warn] saved contact cleared · type 'contact' any time to leave a new one" });
       setPlaceholder();
+      return;
+    }
+
+    // Live stats — same merged data as the State frame (tracker over static)
+    if (/^\s*(stats|cat stats|show stats)\s*$/i.test(v)) {
+      TERM_STATE.pending = true;
+      setPlaceholder();
+      loadStats({ refresh: true }).then((st) => {
+        addLine(st ? { kind: "rec", text: statsRecord(st) } : { kind: "warn", text: "[err] live stats unavailable · no cached numbers are shown · try 'stats' again shortly" });
+        TERM_STATE.pending = false;
+        setPlaceholder();
+        termFocus();
+      });
       return;
     }
 
@@ -720,11 +755,11 @@
      3 · Command palette
      ───────────────────────────────────────────────────────────────────── */
   const CMDS = [
-    { id: "go-home", label: "Go to Home", hint: "/", href: "./index.html", group: "Navigate" },
-    { id: "go-join", label: "Go to Join", hint: "/join", href: "./join.html", group: "Navigate" },
+    { id: "go-home", label: "Go to Home", hint: "/", href: "/", group: "Navigate" },
+    { id: "go-join", label: "Go to Join", hint: "/join", href: "/join.html", group: "Navigate" },
     { id: "go-doctrines", label: "Doctrines · library", hint: "github · library", href: "https://github.com/savvpro/savv.pro/tree/main/library", group: "External", ext: true },
     { id: "go-repo", label: "Open repo on GitHub", hint: "github.com/savvpro/savv.pro", href: "https://github.com/savvpro/savv.pro", group: "External", ext: true },
-    { id: "act-agent", label: "Talk to the agent", hint: "#agent", href: "./index.html#agent", group: "Actions" },
+    { id: "act-agent", label: "Talk to the agent", hint: "#agent", href: "/#agent", group: "Actions" },
     { id: "act-copy", label: "Copy current URL", hint: "clipboard", group: "Actions", action: () => navigator.clipboard && navigator.clipboard.writeText(window.location.href) },
     { id: "act-top", label: "Scroll to top", hint: "home key", group: "Actions", action: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
   ];
@@ -914,7 +949,7 @@
       "We're reading this too.",
       "",
       "Architecture:",
-      "  framework:     plain HTML (no build pipeline)",
+      "  framework:     Astro (static output, no runtime)",
       "  data source:   /data/org-state.json",
       "  agent:         base_echo:// (BaseEcho)",
       "  machine ctx:   /llms.txt",
