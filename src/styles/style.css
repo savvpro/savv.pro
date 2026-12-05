@@ -236,6 +236,7 @@ a { color: inherit; text-decoration: none; }
   margin-bottom: var(--s-5);
 }
 .section__label {
+  margin: 0; /* now an <h2>: keep the original span metrics */
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 0.82rem;
@@ -315,6 +316,27 @@ a { color: inherit; text-decoration: none; }
 .kv__value--wine { color: var(--wine); }
 .kv a.kv__key { transition: color var(--t-fast) var(--ease); }
 .kv a.kv__key:hover { color: var(--wine); }
+/* Narrow screens: long values ("'savv-intake' (your name/email only)",
+   addresses, emails) wrap under their key instead of running off the page —
+   body has overflow-x: clip, so overflowing text was silently cut off. */
+@media (max-width: 600px) {
+  .kv { flex-wrap: wrap; }
+  .kv__dots { display: none; }
+  .kv__key { white-space: normal; }
+  .kv__value { flex-basis: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* ───── Tap targets (WCAG 2.2 · 2.5.8: at least 24×24 CSS px) ─────
+   Small controls get an invisible hit area that extends past their box,
+   so they meet the minimum without changing how anything looks. */
+.brand, .menu-btn, .nav__link, .nav__cmdk, .term__send, .crumbs__item a, button.term__dot { position: relative; }
+/* ::before, because .nav__ext::after already draws the "↗" marker */
+.brand::before, .menu-btn::before, .nav__link::before, .nav__cmdk::before, .term__send::before, .crumbs__item a::before, button.term__dot::before {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+button.term__dot::before { inset: -7px; }
 
 /* ───── Position list (manifesto) ───── */
 .position {
@@ -488,6 +510,7 @@ a { color: inherit; text-decoration: none; }
 .term__prompt { color: var(--term-amber); flex-shrink: 0; }
 .term__input {
   flex: 1;
+  min-width: 0; /* let the input shrink so "send" stays on-screen at 375px */
   background: transparent;
   border: 0;
   outline: 0;
@@ -754,7 +777,7 @@ a { color: inherit; text-decoration: none; }
     align-items: start;
   }
 }
-.footer__col h4 {
+.footer__col h2 {
   font-family: var(--font-mono);
   font-size: var(--t-tag);
   letter-spacing: 0.14em;
@@ -868,6 +891,36 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ───── Accessibility ───── */
+/* ───── Visually hidden (still read by screen readers and crawlers) ───── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ───── Breadcrumbs (inner pages) ───── */
+.crumbs {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--s-4) var(--s-5) 0;
+  font-family: var(--font-mono);
+  font-size: var(--t-tiny);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.crumbs__list { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; margin: 0; padding: 0; }
+.crumbs__item { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--muted); }
+.crumbs__item + .crumbs__item::before { content: "›"; color: var(--rule); }
+.crumbs__item a { color: var(--ink-soft); text-decoration: none; }
+.crumbs__item a:hover, .crumbs__item a:focus-visible { color: var(--wine); text-decoration: underline; text-underline-offset: 3px; }
+.crumbs__item [aria-current="page"] { color: var(--ink); }
+
 .skip-link {
   position: absolute;
   top: -100px;

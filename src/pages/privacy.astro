@@ -3,11 +3,13 @@ import Base from "../layouts/Base.astro";
 ---
 
 <Base
-  title="Privacy — SavvPro"
-  description="What data SavvPro collects on this site, why, and how to remove it. Plain language, no legalese filler."
+  title="Privacy policy — what SavvPro collects and why"
+  description="What savv.pro collects (only what you give the agent), why, how long it is kept and how to delete it. No cookies, no third-party analytics, no ad trackers."
+  ogTitle="Privacy — SavvPro"
   ogDescription="What we collect, why, and how to remove it."
   path="/privacy.html"
   current="privacy"
+  crumbs={[{ name: "Home", path: "/" }, { name: "Privacy", path: "/privacy.html" }]}
   skipTo="privacy"
 >
   <main class="page">
@@ -15,7 +17,7 @@ import Base from "../layouts/Base.astro";
     <!-- ▸ 00 / PRIVACY ─────────────────────────────────────── -->
     <section class="section" id="privacy">
       <div class="section__head">
-        <span class="section__label">▸ 00 / Privacy</span>
+        <p class="section__label">▸ 00 / Privacy</p>
         <span class="section__meta">last revised · 2026-05-19</span>
       </div>
 
@@ -33,7 +35,7 @@ import Base from "../layouts/Base.astro";
     <!-- ▸ 01 / WHAT ───────────────────────────────────────── -->
     <section class="section" id="what">
       <div class="section__head">
-        <span class="section__label">▸ 01 / What we collect</span>
+        <h2 class="section__label">▸ 01 / What we collect</h2>
         <span class="section__meta">explicit · enumerable</span>
       </div>
 
@@ -78,7 +80,7 @@ import Base from "../layouts/Base.astro";
     <!-- ▸ 02 / WHY ────────────────────────────────────────── -->
     <section class="section" id="why">
       <div class="section__head">
-        <span class="section__label">▸ 02 / Why</span>
+        <h2 class="section__label">▸ 02 / Why</h2>
         <span class="section__meta">stated purpose · no drift</span>
       </div>
 
@@ -97,7 +99,7 @@ import Base from "../layouts/Base.astro";
     <!-- ▸ 03 / HOW LONG ────────────────────────────────────── -->
     <section class="section" id="retention">
       <div class="section__head">
-        <span class="section__label">▸ 03 / Retention</span>
+        <h2 class="section__label">▸ 03 / Retention</h2>
         <span class="section__meta">finite · auditable</span>
       </div>
 
@@ -128,7 +130,7 @@ import Base from "../layouts/Base.astro";
     <!-- ▸ 04 / WHO ───────────────────────────────────────── -->
     <section class="section" id="who">
       <div class="section__head">
-        <span class="section__label">▸ 04 / Who sees it</span>
+        <h2 class="section__label">▸ 04 / Who sees it</h2>
         <span class="section__meta">first-party only</span>
       </div>
 
@@ -143,7 +145,7 @@ import Base from "../layouts/Base.astro";
     <!-- ▸ 05 / RIGHTS ───────────────────────────────────────── -->
     <section class="section" id="rights">
       <div class="section__head">
-        <span class="section__label">▸ 05 / Your rights</span>
+        <h2 class="section__label">▸ 05 / Your rights</h2>
         <span class="section__meta">GDPR · CCPA · plain</span>
       </div>
 
@@ -184,7 +186,7 @@ import Base from "../layouts/Base.astro";
     <!-- ▸ 06 / COOKIES ─────────────────────────────────────── -->
     <section class="section" id="cookies">
       <div class="section__head">
-        <span class="section__label">▸ 06 / Cookies</span>
+        <h2 class="section__label">▸ 06 / Cookies</h2>
         <span class="section__meta">none of the usual ones</span>
       </div>
 

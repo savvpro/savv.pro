@@ -1,0 +1,13 @@
+{
+  "name": "SavvPro",
+  "short_name": "SavvPro",
+  "description": "Intelligence backbone for the agentic era.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f4eddb",
+  "theme_color": "#f4eddb",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/apple-touch-icon.png", "type": "image/png", "sizes": "180x180" }
+  ]
+}

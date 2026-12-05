@@ -1,0 +1,27 @@
+---
+/*
+ * Visible breadcrumb trail for inner pages. The matching BreadcrumbList
+ * JSON-LD is emitted by Base.astro from the same `crumbs` array, so the
+ * markup and the structured data can't drift apart.
+ */
+import type { Crumb } from "../lib/seo";
+
+interface Props {
+  crumbs: Crumb[];
+}
+const { crumbs } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol class="crumbs__list">
+    {
+      crumbs.map((c, i) =>
+        i === crumbs.length - 1 ? (
+          <li class="crumbs__item"><span aria-current="page">{c.name}</span></li>
+        ) : (
+          <li class="crumbs__item"><a href={c.path}>{c.name}</a></li>
+        ),
+      )
+    }
+  </ol>
+</nav>

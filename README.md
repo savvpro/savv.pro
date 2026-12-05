@@ -21,9 +21,14 @@ publication layer, the join page is the contributor pathway.
 │   │   ├── index.astro     ← /            home (the agent IS the page)
 │   │   ├── join.astro      ← /join.html   contributor pathway
 │   │   ├── privacy.astro   ← /privacy.html
-│   │   └── terms.astro     ← /terms.html
-│   ├── layouts/Base.astro  ← <head>, SEO/OG meta, canonical, header, footer, scripts
-│   ├── components/         ← Header.astro, Footer.astro
+│   │   ├── terms.astro     ← /terms.html
+│   │   ├── business-profile.astro ← /business-profile.html (noindex verification page)
+│   │   ├── 404.astro       ← /404.html (noindex)
+│   │   └── sitemap.xml.ts  ← /sitemap.xml, generated at build
+│   ├── layouts/Base.astro  ← <head>: title, description, robots, canonical, OG/Twitter,
+│   │                         JSON-LD @graph, self-hosted fonts; header, breadcrumbs, footer
+│   ├── lib/seo.ts          ← site facts + schema.org builders (Organization, WebSite, …)
+│   ├── components/         ← Header, Footer, Breadcrumbs
 │   ├── styles/             ← tokens.css, style.css, model.css
 │   └── scripts/            ← vanilla JS, bundled by Astro
 │       ├── config.js       ← BaseEcho creds (committed; publishable token)
@@ -36,7 +41,7 @@ publication layer, the join page is the contributor pathway.
 │   ├── favicon.svg, og.png, og.svg
 │   ├── llms.txt            ← machine-readable org context for AI agents
 │   ├── robots.txt          ← explicit AI crawler invitation
-│   ├── sitemap.xml
+│   ├── site.webmanifest, apple-touch-icon.png
 │   ├── agent-context.json  ← canonical single-fetch agent context
 │   └── data/               ← org-state, world-model.public JSON
 │                             (stats.public.json is no longer read by the homepage)
@@ -89,6 +94,18 @@ build settings).
 
 The agent falls back to a polite placeholder reply when any value is empty, so
 the site works without any credentials.
+
+## SEO
+
+- Every page sets a unique `title` (~50–60 chars) and `description`
+  (~140–160 chars) through `Base.astro`; canonical, OG and Twitter tags,
+  and a JSON-LD `@graph` (Organization, WebSite, WebPage, BreadcrumbList)
+  follow from those props. Inner pages pass `crumbs` for visible breadcrumbs.
+- `/sitemap.xml` is generated at build. `lastmod` comes from git and is
+  omitted when the clone is shallow; deploy with full history (e.g.
+  `fetch-depth: 0`) to keep it. Add new pages to `src/pages/sitemap.xml.ts`.
+- Fonts are self-hosted by Astro's Fonts API (`fonts` in `astro.config.mjs`).
+- One `<h1>` per page; section labels are `<h2>`.
 
 ## Live stats
 

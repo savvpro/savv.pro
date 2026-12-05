@@ -3,11 +3,13 @@ import Base from "../layouts/Base.astro";
 ---
 
 <Base
-  title="Join — SavvPro"
-  description="Remote-first. Resource-agnostic. Agent-first. No hierarchy. Read this page. If it still sounds right, start the conversation."
+  title="Join SavvPro — Remote, agent-first contributor pathway"
+  description="Contribute to SavvPro: remote-first, agent-first, no hierarchy. See the three traits we hire for and the five-step pipeline, then start with the agent."
+  ogTitle="Join — SavvPro"
   ogDescription="The page self-selects. Read this and decide."
   path="/join.html"
   current="join"
+  crumbs={[{ name: "Home", path: "/" }, { name: "Join", path: "/join.html" }]}
   skipTo="pathway"
 >
   <main class="page">
@@ -15,7 +17,7 @@ import Base from "../layouts/Base.astro";
     <!-- ▸ 00 / PATHWAY ──────────────────────────────────────── -->
     <section class="section" id="pathway">
       <div class="section__head">
-        <span class="section__label">▸ 00 / Pathway</span>
+        <p class="section__label">▸ 00 / Pathway</p>
         <span class="section__meta">contributor · self-select</span>
       </div>
 
@@ -35,7 +37,7 @@ import Base from "../layouts/Base.astro";
     <!-- ▸ 01 / ENVIRONMENT ─────────────────────────────────── -->
     <section class="section" id="environment">
       <div class="section__head">
-        <span class="section__label">▸ 01 / Environment</span>
+        <h2 class="section__label">▸ 01 / Environment</h2>
         <span class="section__meta">how savvpro is built</span>
       </div>
 
@@ -76,7 +78,7 @@ import Base from "../layouts/Base.astro";
     <!-- ▸ 02 / TRAITS ──────────────────────────────────────── -->
     <section class="section" id="traits">
       <div class="section__head">
-        <span class="section__label">▸ 02 / Traits</span>
+        <h2 class="section__label">▸ 02 / Traits</h2>
         <span class="section__meta">tier 1 · non-negotiable</span>
       </div>
 
@@ -129,7 +131,7 @@ import Base from "../layouts/Base.astro";
     <!-- ▸ 03 / PIPELINE ───────────────────────────────────── -->
     <section class="section" id="pipeline">
       <div class="section__head">
-        <span class="section__label">▸ 03 / Pipeline</span>
+        <h2 class="section__label">▸ 03 / Pipeline</h2>
         <span class="section__meta">no surprises</span>
       </div>
 
@@ -165,7 +167,7 @@ import Base from "../layouts/Base.astro";
     <!-- ▸ 04 / CONTRACT ────────────────────────────────────── -->
     <section class="section" id="contract">
       <div class="section__head">
-        <span class="section__label">▸ 04 / Contract</span>
+        <h2 class="section__label">▸ 04 / Contract</h2>
         <span class="section__meta">honest expectations</span>
       </div>
 

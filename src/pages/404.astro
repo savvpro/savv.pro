@@ -1,0 +1,41 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Page not found — SavvPro"
+  description="This page does not exist on savv.pro. Go back to the home page, read the contributor pathway, or ask the agent."
+  ogDescription="This page does not exist."
+  path="/404.html"
+  current="home"
+  skipTo="not-found"
+  robots="noindex, follow"
+>
+  <main class="page">
+    <section class="section" id="not-found">
+      <div class="section__head">
+        <p class="section__label">▸ 404 / Not found</p>
+        <span class="section__meta">no record in the model</span>
+      </div>
+
+      <h1 class="hero__title">
+        no record<br />
+        at this <span class="wine">path</span>.
+      </h1>
+      <p class="hero__sub">
+        The page you asked for is not part of savv.pro. It may have moved, or the link may be wrong.
+      </p>
+    </section>
+
+    <section class="closing">
+      <p class="closing__statement">
+        Start from the top, or <span class="wine">ask the agent</span>.
+      </p>
+      <div class="closing__actions">
+        <a href="/#agent" class="btn btn--wine">→ talk to the agent</a>
+        <a href="/join.html" class="btn">join</a>
+        <a href="/" class="btn">← home</a>
+      </div>
+    </section>
+  </main>
+</Base>

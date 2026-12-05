@@ -10,6 +10,7 @@
             og / twitter tags, and its own short footer.
   Keep in sync: the address must match the Payoneer profile settings exactly.
 */
+import { Font } from "astro:assets";
 import Header from "../components/Header.astro";
 import "../styles/style.css";
 ---
@@ -28,12 +29,10 @@ import "../styles/style.css";
     <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
-    />
+    <!-- Self-hosted fonts (Astro Fonts API), same as every other page. -->
+    <Font cssVariable="--font-plex-mono" preload={[{ weight: "400" }, { weight: "700" }]} />
+    <Font cssVariable="--font-plex-sans" />
+    <Font cssVariable="--font-eb-garamond" />
 
     <!-- Page-only override: values here (address, email) are long, so let them
          wrap on narrow screens instead of overflowing the shared nowrap rows. -->
@@ -55,7 +54,7 @@ import "../styles/style.css";
       <!-- ▸ 00 / PROFILE ─────────────────────────────────────── -->
       <section class="section" id="profile">
         <div class="section__head">
-          <span class="section__label">▸ 00 / Business profile</span>
+          <p class="section__label">▸ 00 / Business profile</p>
           <span class="section__meta">owner · company · contact</span>
         </div>
 
@@ -72,7 +71,7 @@ import "../styles/style.css";
       <!-- ▸ 01 / IDENTITY ────────────────────────────────────── -->
       <section class="section" id="identity">
         <div class="section__head">
-          <span class="section__label">▸ 01 / Identity</span>
+          <h2 class="section__label">▸ 01 / Identity</h2>
           <span class="section__meta">name · company</span>
         </div>
 
@@ -98,7 +97,7 @@ import "../styles/style.css";
       <!-- ▸ 02 / CONTACT ─────────────────────────────────────── -->
       <section class="section" id="contact">
         <div class="section__head">
-          <span class="section__label">▸ 02 / Contact</span>
+          <h2 class="section__label">▸ 02 / Contact</h2>
           <span class="section__meta">phone · email</span>
         </div>
 
@@ -119,7 +118,7 @@ import "../styles/style.css";
       <!-- ▸ 03 / ADDRESS ─────────────────────────────────────── -->
       <section class="section" id="address">
         <div class="section__head">
-          <span class="section__label">▸ 03 / Primary address</span>
+          <h2 class="section__label">▸ 03 / Primary address</h2>
           <span class="section__meta">matches Payoneer profile</span>
         </div>
 

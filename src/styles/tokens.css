@@ -44,9 +44,9 @@
      · `mono` is the structural / display font (IBM Plex Mono)
      · `sans` is reserved for prose body only (IBM Plex Sans)
      · `serif` is rarely used — italic ornamental moments (Instrument Serif) */
-  --font-mono:  "IBM Plex Mono", "SF Mono", "Courier New", monospace;
-  --font-sans:  "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --font-serif: "EB Garamond", "Times New Roman", Georgia, serif;
+  --font-mono:  var(--font-plex-mono, "IBM Plex Mono", "SF Mono", "Courier New", monospace);
+  --font-sans:  var(--font-plex-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif);
+  --font-serif: var(--font-eb-garamond, "EB Garamond", "Times New Roman", Georgia, serif);
 
   /* Type scale */
   --t-hero:     clamp(2rem, 4.5vw, 3.4rem);    /* Big mono tagline */

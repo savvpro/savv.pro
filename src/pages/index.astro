@@ -1,6 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
 import { fetchLive, statsHTML, statsMeta, statsSkeletonHTML } from "../scripts/stats-data.js";
+import worldModel from "../../public/data/world-model.public.json";
+
+// Index rail rendered at build time so its content is in the HTML (crawlable,
+// no "loading …" flash). model.js replaces it on load with the same markup
+// plus click handlers.
+const books = (worldModel as { books: { id: string; numeral: string; name: string; node_ids: string[] }[] }).books;
 
 // State frame: live tracker numbers as of the build moment, rendered into
 // the HTML so crawlers see them; stats.js refetches on load and replaces
@@ -8,50 +14,9 @@ import { fetchLive, statsHTML, statsMeta, statsSkeletonHTML } from "../scripts/s
 // skeleton — never a static file's numbers.
 const buildStats = await fetchLive();
 
-// Structured data — identical to the plain-HTML site.
-const organization = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "SavvPro",
-  "url": "https://savv.pro",
-  "description": "AI-native technology organization. Intelligence backbone for the agentic era.",
-  "slogan": "Intelligence backbone for the agentic era.",
-  "foundingDate": "2026",
-  "knowsAbout": [
-    "AI-native capabilities",
-    "Agentic systems",
-    "Voice agents",
-    "Conversational AI",
-    "Organizational intelligence",
-    "World Model architecture",
-    "Capability-driven operating models",
-    "Partner ecosystem design"
-  ],
-  "publishingPrinciples": "https://github.com/savvpro/savv.pro/tree/main/library",
-  "sameAs": [
-    "https://github.com/savvpro",
-    "https://x.com/savvpro"
-  ],
-  "subjectOf": [
-    {
-      "@type": "DataFeed",
-      "name": "SavvPro Agent Context",
-      "url": "https://savv.pro/agent-context.json",
-      "encodingFormat": "application/json"
-    },
-    {
-      "@type": "Dataset",
-      "name": "SavvPro World Model (public, redacted)",
-      "description": "A public render of SavvPro's own world model, passed through its three-tier boundary filter. Structure and provenance are visible; identity is hashed; commercials are never rendered.",
-      "url": "https://savv.pro/data/world-model.public.json",
-      "encodingFormat": "application/json"
-    }
-  ]
-};
-
 // The four published doctrines as a discoverable ItemList.
 const doctrines = {
-  "@context": "https://schema.org",
+  "@id": "https://savv.pro/#doctrines",
   "@type": "ItemList",
   "name": "SavvPro Doctrines",
   "description": "Published operating-principle documents. Formal arguments about how intelligence-driven organizations operate.",
@@ -152,25 +117,27 @@ const signature = "<!--\n      Hidden ASCII signature for engineers who view sou
 
 <Base
   title="SavvPro — Intelligence backbone for the agentic era"
-  description="SavvPro builds AI-native capabilities for organizations operating in the agentic era. Talk to the agent below."
+  description="SavvPro builds AI-native capabilities, platforms and services for organizations moving to agent-first operating models. See live stats and ask the agent."
   ogDescription="An AI-native organization. We are the intelligence backbone."
   path="/"
   current="home"
   skipTo="agent"
   skipLabel="Skip to agent"
+  schema={[doctrines]}
 >
   <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
-    <script type="application/ld+json" set:html={JSON.stringify(doctrines)} />
+    <!-- Live stats are fetched from the tracker on load: open the connection early. -->
+    <link rel="preconnect" href="https://nexus.savv.pro" crossorigin />
   </Fragment>
   <Fragment slot="body-start" set:html={signature} />
 
   <main class="page page--stage">
+    <h1 class="sr-only">SavvPro — intelligence backbone for the agentic era</h1>
 
     <!-- ▸ FRAME 1 / STATS — stealth-safe aggregates only ────────── -->
     <section class="section section--frame" id="stats">
       <div class="section__head">
-        <span class="section__label">State</span>
+        <h2 class="section__label">State</h2>
         <span class="section__meta" id="stats-meta">{statsMeta(buildStats)}</span>
       </div>
 
@@ -186,14 +153,26 @@ const signature = "<!--\n      Hidden ASCII signature for engineers who view sou
     <!-- ▸ FRAME 2 / STAGE — small index left · big terminal · graph ── -->
     <section class="section section--frame" id="agent">
       <div class="section__head">
-        <span class="section__label">Agent</span>
+        <h2 class="section__label">Agent</h2>
         <span class="section__meta">index · terminal · graph — one model, three views</span>
       </div>
 
       <div class="stage">
         <aside class="stage__index" id="stage-index" aria-label="World-model index">
-          <!-- Populated by model.js — books + The Pass; clicks drive the terminal -->
-          <p class="gf-fallback">loading index …</p>
+          <!-- Rendered at build time from world-model.public.json; model.js
+               re-renders it with click handlers (clicks drive the terminal). -->
+          <p class="rail__head">The Index</p>
+          {books.map((book) => (
+            <div class="rail__item" tabindex="0" role="button" aria-label="Ask the agent about this">
+              <span class="rail__num">{book.numeral}</span>
+              <span class="rail__name">{book.name}<small>{book.node_ids.length} nodes</small></span>
+            </div>
+          ))}
+          <div class="rail__rule"></div>
+          <div class="rail__item" tabindex="0" role="button" aria-label="Ask the agent about this">
+            <span class="rail__num">◦</span>
+            <span class="rail__name">The Pass<small>lifecycle · schematic</small></span>
+          </div>
         </aside>
 
         <div class="stage__term">
