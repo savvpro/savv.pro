@@ -1,6 +1,16 @@
 ---
+import { Font } from "astro:assets";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import {
+  SITE,
+  organizationNode,
+  websiteNode,
+  webPageNode,
+  breadcrumbNode,
+  type Crumb,
+} from "../lib/seo";
 // Order matters: model.css must come after style.css (it relies on winning
 // equal-specificity ties, e.g. .section--frame over .section). Its rules only
 // match home-page markup (.section--frame, .stage, .stats-*, .rail*, .pg*),
@@ -9,7 +19,9 @@ import "../styles/style.css";
 import "../styles/model.css";
 
 interface Props {
+  /** <title> — aim for ~50–60 characters, unique per page. */
   title: string;
+  /** Meta description — aim for ~140–160 characters, unique per page. */
   description: string;
   ogTitle?: string;
   ogDescription: string;
@@ -19,6 +31,14 @@ interface Props {
   /** id of the element the skip link targets */
   skipTo: string;
   skipLabel?: string;
+  /** Breadcrumb trail (inner pages). Renders the visible nav + BreadcrumbList. */
+  crumbs?: Crumb[];
+  /** schema.org type of this page's WebPage node (e.g. "AboutPage"). */
+  pageType?: string;
+  /** Extra JSON-LD nodes for this page, merged into the page's @graph. */
+  schema?: Record<string, unknown>[];
+  /** Override the robots directive (e.g. "noindex, follow" for the 404). */
+  robots?: string;
 }
 
 const {
@@ -30,11 +50,26 @@ const {
   current,
   skipTo,
   skipLabel = "Skip to content",
+  crumbs,
+  pageType,
+  schema = [],
+  robots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
 } = Astro.props;
 
-const site = Astro.site ?? new URL("https://savv.pro");
+const site = Astro.site ?? new URL(SITE.url);
 const pageUrl = new URL(path, site).href;
-const ogImage = new URL("/og.png", site).href;
+const ogImage = new URL(SITE.ogImage, site).href;
+
+const graph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    organizationNode(),
+    websiteNode(),
+    webPageNode({ path, title, description, type: pageType, crumbs }),
+    ...(crumbs?.length ? [breadcrumbNode(path, crumbs)] : []),
+    ...schema,
+  ],
+};
 ---
 
 <!doctype html>
@@ -45,29 +80,43 @@ const ogImage = new URL("/og.png", site).href;
 
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={pageUrl} />
+    <meta name="robots" content={robots} />
+    {/* No canonical on noindex pages (e.g. the 404): it would point at a URL that shouldn't be indexed. */}
+    {robots.startsWith("noindex") ? null : <link rel="canonical" href={pageUrl} />}
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content={SITE.themeColor} />
+    <meta name="color-scheme" content="light" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
-    <!-- Fonts: were a CSS @import inside style.css; a <link> with preconnect
-         starts the download earlier and avoids a render-blocking chain. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
-    />
+    <!-- Fonts: self-hosted at build time by Astro's Fonts API (no third-party
+         request, metric-matched fallbacks to avoid layout shift). Only the
+         body font's regular + bold are preloaded. -->
+    <Font cssVariable="--font-plex-mono" preload={[{ weight: "400" }, { weight: "700" }]} />
+    <Font cssVariable="--font-plex-sans" />
+    <Font cssVariable="--font-eb-garamond" />
 
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
     <meta property="og:title" content={ogTitle} />
     <meta property="og:description" content={ogDescription} />
     <meta property="og:url" content={pageUrl} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={SITE.ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={SITE.twitter} />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={ogDescription} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:site" content="@savvpro" />
+    <meta name="twitter:image:alt" content={SITE.ogImageAlt} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
 
     <slot name="head" />
   </head>
@@ -78,6 +127,8 @@ const ogImage = new URL("/og.png", site).href;
     <a class="skip-link" href={`#${skipTo}`}>{skipLabel}</a>
 
     <Header current={current} />
+
+    {crumbs?.length ? <Breadcrumbs crumbs={crumbs} /> : null}
 
     <slot />
 

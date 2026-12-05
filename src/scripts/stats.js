@@ -63,7 +63,9 @@ import {
     }));
     const ease = (t) => 1 - Math.pow(1 - t, 3);
     function frame(now) {
-      const p = Math.min(1, (now - t0) / DUR);
+      // rAF timestamps can predate t0 (frame start < performance.now()):
+      // clamp, or the first frame would render negative numbers.
+      const p = Math.max(0, Math.min(1, (now - t0) / DUR));
       targets.forEach(({ node, to, est }) => {
         node.textContent = (est ? "~" : "") + fmt(p === 1 ? to : Math.round(to * ease(p)));
       });

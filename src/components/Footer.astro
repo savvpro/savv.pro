@@ -19,12 +19,12 @@ const ariaCurrent = (page: string) => (current === page ? "page" : undefined);
 <footer class="footer">
   <div class="footer__inner">
     <div class="footer__col">
-      <h4>▸ SavvPro</h4>
+      <h2>▸ SavvPro</h2>
       <p>Intelligence backbone for the agentic era.</p>
       <p style="margin-top: var(--s-3); color: var(--muted);">v0.1 · stealth · 2026</p>
     </div>
     <div class="footer__col">
-      <h4>▸ Read</h4>
+      <h2>▸ Read</h2>
       <a href="https://github.com/savvpro/savv.pro/tree/main/library" target="_blank" rel="noopener">Doctrines ↗</a>
       <a href="https://github.com/savvpro/savv.pro" target="_blank" rel="noopener">Source ↗</a>
       <a href="/join.html">Join</a>
@@ -32,7 +32,7 @@ const ariaCurrent = (page: string) => (current === page ? "page" : undefined);
     </div>
     {showSignal && (
       <div class="footer__col">
-        <h4>▸ Signal</h4>
+        <h2>▸ Signal</h2>
         <a href="https://github.com/savvpro" target="_blank" rel="noopener">github.com/savvpro</a>
         <a href="https://x.com/savvpro" target="_blank" rel="noopener">x.com/savvpro</a>
         <a href="/llms.txt">/llms.txt</a>
@@ -48,7 +48,7 @@ const ariaCurrent = (page: string) => (current === page ? "page" : undefined);
       </div>
     )}
     <div class="footer__col">
-      <h4>▸ Legal</h4>
+      <h2>▸ Legal</h2>
       <a href="/privacy.html" aria-current={ariaCurrent("privacy")}>Privacy</a>
       <a href="/terms.html" aria-current={ariaCurrent("terms")}>Terms</a>
       <a href={`mailto:${legalMail}`}>{legalMail}</a>

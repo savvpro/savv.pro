@@ -218,6 +218,7 @@
   border: 1px solid var(--rule);
   border-radius: 4px;
   padding: 4px 8px;
+  min-height: 24px; /* WCAG 2.2 target size */
   cursor: pointer;
 }
 .pg__play:hover { background: var(--paper-warm); }
@@ -237,6 +238,7 @@
   border: 1px solid var(--rule-soft);
   border-radius: 4px;
   padding: 4px 7px;
+  min-height: 24px; /* WCAG 2.2 target size */
   cursor: pointer;
 }
 .pg__tab:hover { background: var(--paper-warm); color: var(--ink); }
